@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Bilheteria Online – Baile do RK</title>
+
+<!-- Google Fonts: Poppins -->
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --bg:#0e0f13;--panel:#16181f;--soft:#1e212b;--text:#e9edf1;--muted:#9aa5b1;
+    --accent:#7c5cff;--accent2:#3dd4bf;--r:14px;--ok:#2dd4bf;--err:#ff6b6b;
+    --purple:#7c5cff;--purple-d:#5e43ff;--blue:#3ca6ff
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;font-family:"Poppins",system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,"Helvetica Neue",Arial;
+    background:
+      radial-gradient(1200px 800px at 80% -10%,#1a1b25 0%,var(--bg) 50%) fixed no-repeat,
+      linear-gradient(180deg,#0d0f14 0,#0e0f13 100%);
+    color:var(--text)
+  }
+  .container{max-width:980px;margin:32px auto;padding:0 16px 56px}
+  header{text-align:center;margin:4px 0 22px}
+  .logo{display:inline-block;margin-bottom:8px}
+  .logo svg{width:min(460px,92vw);height:auto;filter:drop-shadow(0 10px 30px rgba(124,92,255,.35))}
+  h1{
+    margin:4px 0 6px;font-size:clamp(26px,3.2vw,40px);font-weight:800;
+    background:linear-gradient(90deg,var(--purple),#8f85ff,var(--blue));
+    -webkit-background-clip:text;background-clip:text;color:transparent;letter-spacing:.2px
+  }
+  .subtitle{color:var(--muted);max-width:740px;margin:0 auto}
+  .grid{display:grid;gap:18px;grid-template-columns:1fr}
+  @media (min-width:880px){.grid{grid-template-columns:1.2fr .8fr}}
+  .card{
+    background:linear-gradient(180deg,var(--panel),#141720 50%,var(--panel));
+    border:1px solid #222532;border-radius:var(--r);
+    box-shadow:0 10px 30px rgba(0,0,0,.35);padding:18px
+  }
+  .card h2{margin:4px 0 14px;font-size:18px}
+  .row{display:grid;gap:12px;grid-template-columns:1fr}
+  @media (min-width:560px){.row.two{grid-template-columns:1fr 1fr}}
+  label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+  input[type=text],input[type=tel],select{
+    width:100%;padding:12px 14px;border-radius:10px;border:1px solid #2a2f3d;
+    background:var(--soft);color:var(--text);outline:none;transition:border .2s,box-shadow .2s
+  }
+  input::placeholder{color:#7b869a}
+  input:focus,select:focus{border-color:#3a4160;box-shadow:0 0 0 3px rgba(124,92,255,.15)}
+  .price-pill{display:inline-flex;gap:8px;align-items:center;padding:8px 10px;background:#11141b;border:1px dashed #2b2f3e;border-radius:999px;color:var(--muted);font-size:13px;margin-bottom:8px}
+  .price{color:var(--accent2);font-weight:700}
+  .total{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding:14px 16px;background:#12141b;border:1px solid #222532;border-radius:12px}
+  .total strong{font-size:20px}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;width:100%;gap:10px;
+    padding:14px 16px;border:0;border-radius:12px;color:#fff;
+    background:linear-gradient(180deg,#7c5cff,#6748ff);font-weight:700;cursor:pointer;
+    box-shadow:0 10px 25px rgba(124,92,255,.35),inset 0 1px 0 rgba(255,255,255,.1)
+  }
+  .btn.gradient{background:linear-gradient(135deg,#7c5cff 0%,#6f56ff 50%,#4e7dff 100%)}
+  .btn.secondary{background:linear-gradient(180deg,#2b3345,#22293a);color:#e6ebff}
+  .btn.small{width:auto;padding:8px 12px;font-size:13px;border-radius:10px}
+  .btn.success{background:linear-gradient(180deg,#18c964,#0fb05a)}
+  .btn.warn{background:linear-gradient(180deg,#f6a800,#de8b00)}
+  .btn:disabled{opacity:.6;cursor:not-allowed;filter:grayscale(.25)}
+  .help{font-size:12px;color:var(--muted);margin-top:6px}
+  .help.ok{color:var(--ok)} .help.err{color:var(--err)}
+  .center{text-align:center}
+  #qrcodeBox{background:#fff;border:1px solid #dfe3ea;border-radius:12px;padding:12px;display:grid;place-items:center;min-height:284px;margin-top:12px}
+  .pix-wrap{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:10px}
+  .pix-box{padding:12px 14px;background:#10131a;border:1px solid #222532;border-radius:10px;color:#cde8ff;font-family:ui-monospace,Menlo,Consolas,monospace}
+  .toast{
+    position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);
+    background:#1b2130;border:1px solid #2b3244;padding:10px 14px;border-radius:10px;color:#d9e7ff;font-size:13px;
+    opacity:0;pointer-events:none;transition:opacity .2s,transform .2s
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .success-note{margin-top:8px;padding:10px 12px;border:1px solid #2a6f4e;background:#0c1712;color:#adf0cb;border-radius:10px;font-size:13px;font-weight:700}
+  @keyframes pulseNote{0%{transform:scale(1)}50%{transform:scale(1.02)}100%{transform:scale(1)}}
+  .success-note.pulse{animation:pulseNote .9s ease}
+  /* Admin */
+  #adminPanel{display:none;margin-top:18px}
+  .admin-grid{overflow:auto}
+  table{width:100%;border-collapse:collapse;border:1px solid #2a2f3d;background:#0f1117}
+  th,td{padding:10px;border-bottom:1px solid #2a2f3d;text-align:left}
+  th{background:#151a24}
+  .admin-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .pin{display:flex;gap:8px;align-items:center;justify-content:flex-start;margin-top:8px}
+  .pin input{max-width:120px;text-align:center}
+  /* Modal “processando pagamento” */
+  .modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;align-items:center;justify-content:center;z-index:999}
+  .modal{background:#16181f;border:1px solid #2a2f3d;border-radius:14px;max-width:420px;width:92%;padding:20px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+  .spinner{width:40px;height:40px;border-radius:50%;border:4px solid #2b3345;border-top-color:#18c964;margin:10px auto 14px;animation:spin 0.9s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  /* Barra de progresso roxa (modal) */
+  .progress-wrap{margin-top:10px;text-align:left}
+  .progress-bar{
+    position:relative;height:10px;border-radius:999px;overflow:hidden;
+    background:linear-gradient(180deg,#22273a,#1b2031);border:1px solid #2b3150
+  }
+  .progress-fill{
+    height:100%;width:0;border-radius:999px;
+    background:linear-gradient(90deg,var(--purple),var(--purple-d));
+    position:relative;overflow:hidden
+  }
+  .progress-fill::after{
+    content:"";position:absolute;inset:0;
+    background:linear-gradient(120deg,transparent 0%,rgba(255,255,255,.25) 50%,transparent 100%);
+    width:40%;transform:translateX(-100%);animation:shine 1.4s infinite
+  }
+  @keyframes shine{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}
+  /* Aviso/contagem pagamento */
+  .pay-wait{margin-top:8px;padding:10px 12px;border:1px dashed #3a4160;border-radius:10px;background:#12141b;color:#cfe3ff;font-size:13px}
+  .whats-call{margin-top:10px;padding:12px 14px;border:1px solid #375b2a;background:#0d1a10;border-radius:10px;color:#b8f3c2;font-weight:700;text-align:center}
+  /* FAB admin */
+  #adminFab{
+    position:fixed;right:16px;bottom:16px;z-index:998;display:none;
+    width:auto;padding:10px 14px
+  }
+</style>
+
+<!-- QRCode.js (CDN) -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head>
+<body>
+<div class="container">
+  <header>
+    <!-- Logo tipográfico em SVG -->
+    <div class="logo" aria-hidden="true">
+      <svg viewBox="0 0 700 140" xmlns="http://www.w3.org/2000/svg" role="img">
+        <defs>
+          <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#7c5cff"/>
+            <stop offset="55%" stop-color="#8f85ff"/>
+            <stop offset="100%" stop-color="#3ca6ff"/>
+          </linearGradient>
+        </defs>
+        <text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle"
+              font-family="Poppins, sans-serif" font-weight="800" font-size="52" fill="url(#g)">
+          Bilheteria Online
+        </text>
+        <text x="50%" y="88%" dominant-baseline="middle" text-anchor="middle"
+              font-family="Poppins, sans-serif" font-weight="600" font-size="28" fill="#e9edf1" opacity="0.9">
+          Baile do RK
+        </text>
+      </svg>
+    </div>
+    <h1>Finalize seu ingresso com Pix em segundos</h1>
+    <p class="subtitle">Gere o QR Pix com valor já preenchido, copie o código Pix e conclua com o seu banco. Após o pagamento, envie o comprovante pelo WhatsApp.</p>
+  </header>
+
+  <div class="grid">
+    <!-- FORM -->
+    <section class="card">
+      <h2>Dados do comprador</h2>
+      <div class="row">
+        <div>
+          <label for="nome">Nome completo</label>
+          <input id="nome" type="text" placeholder="Seu nome e sobrenome" autocomplete="name" />
+        </div>
+        <div>
+          <label for="whats">WhatsApp <small style="color:#9aa5b1">(somente números)</small></label>
+          <input id="whats" type="tel" inputmode="numeric" pattern="\d+" placeholder="Ex.: 1199XXXXXXX (11 dígitos)" autocomplete="tel" />
+          <div id="whatsStatus" class="help">Ex.: <strong>1199XXXXXXX</strong> (11 dígitos)</div>
+        </div>
+      </div>
+
+      <hr style="border:0;border-top:1px solid #232736;margin:16px 0" />
+
+      <h2>Ingressos</h2>
+      <div class="row two">
+        <div>
+          <div class="price-pill">Masculino • <span class="price" id="precoM-label">R$ 25,00</span></div>
+          <label for="qtdM">Quantidade</label>
+          <select id="qtdM"></select>
+        </div>
+        <div>
+          <div class="price-pill">Feminino • <span class="price" id="precoF-label">R$ 15,00</span></div>
+          <label for="qtdF">Quantidade</label>
+          <select id="qtdF"></select>
+        </div>
+      </div>
+
+      <div class="row" style="margin-top:14px">
+        <div>
+          <label for="cupom">Código promocional (opcional)</label>
+          <input id="cupom" type="text" placeholder="Ex.: PRIMEIRO LOTE" />
+          <div id="cupomMsg" class="help">Use <strong>PRIMEIRO LOTE</strong> para desconto.</div>
+          <div id="cupomOk" class="success-note" style="display:none">✅ CUPOM ATIVADO COM SUCESSO!</div>
+        </div>
+      </div>
+
+      <div class="total"><span>Total a pagar</span><strong id="totalTxt">R$ 0,00</strong></div>
+
+      <div class="row two" style="margin-top:12px">
+        <button id="btnGerar" class="btn gradient" type="button">Calcular &amp; Gerar QR Code</button>
+        <button id="btnWhats" class="btn secondary" type="button" disabled>Enviar Comprovante via WhatsApp</button>
+      </div>
+      <p class="help">O botão “Enviar Comprovante” só libera após clicar em “Já paguei”.</p>
+    </section>
+
+    <!-- QR / PIX -->
+    <aside class="card">
+      <h2 class="center">Pagamento por Pix</h2>
+      <div id="qrcodeBox">
+        <div id="qrcode" aria-live="polite"></div>
+      </div>
+      <div class="pix-wrap">
+        <div class="pix-box"><strong>Código Pix (copia e cola)</strong>: gere o QR para copiar com valor.</div>
+        <button id="btnCopyPixCode" class="btn small secondary" type="button">Copiar código Pix</button>
+        <button id="btnOpenBank" class="btn small warn" type="button">Vou pagar agora</button>
+        <button id="btnPaid" class="btn small success" type="button" disabled>Já paguei</button>
+        <button id="btnSaveQR" class="btn small secondary" type="button" disabled>Baixar QR como imagem</button>
+      </div>
+
+      <!-- Aviso/contagem regressiva -->
+      <div id="payWait" class="pay-wait" style="display:none"></div>
+
+      <!-- Chamada pro WhatsApp após confirmação -->
+      <div id="whatsCall" class="whats-call" style="display:none">POR FAVOR, ENVIAR COMPROVANTE NO WHATSAPP</div>
+    </aside>
+  </div>
+
+  <!-- Painel Admin -->
+  <section id="adminPanel" class="card" style="display:none">
+    <h2>Painel do Administrador</h2>
+    <div id="adminLocked">
+      <div class="pin">
+        <label for="pin">PIN:</label>
+        <input id="pin" type="password" placeholder="****" maxlength="6" />
+        <button id="unlock" class="btn small" type="button">Entrar</button>
+      </div>
+      <div class="help">PIN padrão: <code>8642</code></div>
+    </div>
+    <div id="adminBody" style="display:none">
+      <div class="admin-actions">
+        <button id="exportCsv" class="btn small" type="button">Exportar CSV</button>
+        <button id="clearDb" class="btn small secondary" type="button">Limpar registros</button>
+      </div>
+      <div class="admin-grid" style="margin-top:12px">
+        <table id="salesTable">
+          <thead><tr><th>Data/Hora</th><th>Nome</th><th>WhatsApp</th><th>M</th><th>F</th><th>Total (R$)</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- FAB para rolar ao admin (só aparece quando admin estiver habilitado) -->
+<button id="adminFab" class="btn small secondary" type="button">Admin</button>
+
+<!-- Modal de processamento (5s) -->
+<div id="processing" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="procTitle" aria-describedby="procDesc">
+  <div class="modal">
+    <div class="spinner" aria-hidden="true"></div>
+    <h3 id="procTitle" style="margin:0 0 6px">Estamos processando seu pagamento…</h3>
+    <p id="procDesc" style="margin:0;color:#9aa5b1">Isso leva poucos segundos.</p>
+    <div class="progress-wrap">
+      <div class="progress-bar"><div id="progressFill" class="progress-fill"></div></div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ===== CONFIG ===== */
+const PIX_KEY   = 'bailedork2025@gmail.com';
+const MERCHANT  = 'RICARDO WILLYSMAR PEREIRA DA SILVA';
+const CITY      = 'RECIFE';
+const WHATS_DEST = '+5581991405977';
+const ADMIN_PIN   = '8642';
+const ADMIN_PARAM = { key:'admin', value:'1' };
+const ADMIN_FLAG  = 'rk_admin_enabled_v1'; // lembra que admin foi habilitado
+
+/* ===== Utils ===== */
+const BRL = n => n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const onlyDigits = s => (s||'').replace(/\D+/g,'');
+const id = q => document.getElementById(q);
+function toast(msg){ const t=id('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),1800); }
+
+/* ===== Preços/Cupom ===== */
+const PRECO_BASE = {M:25,F:15};
+const PRECO_PROMO = {M:20,F:10};
+let usarPromo=false;
+
+/* Preenche selects 0..10 */
+(function(){ ['qtdM','qtdF'].forEach(k=>{ const el=id(k); for(let i=0;i<=10;i++){ const o=document.createElement('option'); o.value=String(i); o.textContent=i; el.appendChild(o);} }); })();
+
+/* Validação WhatsApp */
+function quickPhoneValidate(raw){
+  const dig = onlyDigits(raw || '');
+  if(dig.length !== 11) return {valid:false, msg:'Use 11 dígitos (DDD + 9 + número).'};
+  const ddd = parseInt(dig.slice(0,2),10);
+  if(isNaN(ddd) || ddd < 11 || ddd > 99) return {valid:false, msg:'DDD inválido (11 a 99).'};
+  if(dig[2] !== '9') return {valid:false, msg:'Após o DDD, o número deve começar com 9.'};
+  return {valid:true, msg:'Número válido.'};
+}
+function updatePhoneHint(){
+  const st = id('whatsStatus');
+  const v = quickPhoneValidate(id('whats').value);
+  st.textContent = v.msg; st.classList.remove('ok','err'); st.classList.add(v.valid ? 'ok' : 'err');
+}
+
+/* Cupom */
+function evaluatePromo(){
+  const v=(id('cupom').value||'').trim().toLowerCase();
+  const okBox = id('cupomOk');
+  usarPromo = (v === 'primeiro lote' || v === 'primeirolote');
+  id('precoM-label').textContent = BRL(usarPromo ? PRECO_PROMO.M : PRECO_BASE.M);
+  id('precoF-label').textContent = BRL(usarPromo ? PRECO_PROMO.F : PRECO_BASE.F);
+  if(usarPromo){
+    id('cupomMsg').textContent = 'Cupom aplicado! Preços promocionais ativos.';
+    okBox.style.display = 'block'; okBox.classList.remove('pulse'); void okBox.offsetWidth; okBox.classList.add('pulse'); toast('CUPOM ATIVADO COM SUCESSO!');
+  }else{
+    okBox.style.display = 'none'; id('cupomMsg').textContent = v ? 'Cupom inválido.' : 'Use PRIMEIRO LOTE para desconto.';
+  }
+}
+
+/* Total */
+function computeTotal(){
+  const qM=Number(id('qtdM').value)||0; const qF=Number(id('qtdF').value)||0;
+  const pM=usarPromo?PRECO_PROMO.M:PRECO_BASE.M; const pF=usarPromo?PRECO_PROMO.F:PRECO_BASE.F;
+  const total=qM*pM+qF*pF; id('totalTxt').textContent=BRL(total);
+  return {qM,qF,pM,pF,total};
+}
+
+/* Validação final */
+function validate(){
+  const nome=id('nome').value.trim(); const whatsRaw=id('whats').value; const phone = quickPhoneValidate(whatsRaw); const {qM,qF,total}=computeTotal();
+  if(!nome){ alert('Informe seu nome completo.'); return; }
+  if(!phone.valid){ alert('WhatsApp inválido: '+phone.msg); return; }
+  if(qM+qF===0){ alert('Selecione ao menos 1 ingresso.'); return; }
+  if(total<=0){ alert('Total inválido.'); return; }
+  return {nome,whats:onlyDigits(whatsRaw),qM,qF,total};
+}
+
+/* ===== Pix EMV ===== */
+function tlv(id2, value){ const len=String(value.length).padStart(2,'0'); return id2+len+value; }
+function crc16(payload){ let crc=0xFFFF; for(let i=0;i<payload.length;i++){ crc ^= payload.charCodeAt(i) << 8; for(let j=0;j<8;j++){ crc = (crc & 0x8000) ? ((crc<<1)^0x1021) : (crc<<1); crc &= 0xFFFF; } } return crc.toString(16).toUpperCase().padStart(4,'0'); }
+function buildPixEMV({pixKey, merchantName, merchantCity, amount, txid, description}){
+  merchantName=(merchantName||'').toUpperCase().substring(0,25); merchantCity=(merchantCity||'').toUpperCase().substring(0,15);
+  const gui = tlv('00','br.gov.bcb.pix'); const key = tlv('01', pixKey); const desc= description ? tlv('02', description.substring(0,50)) : '';
+  const mai = tlv('26', gui + key + desc); const mcc = tlv('52','0000'); const curr= tlv('53','986');
+  const amt = tlv('54', Number(amount).toFixed(2)); const ctry= tlv('58','BR'); const name= tlv('59', merchantName); const city= tlv('60', merchantCity);
+  const adt = tlv('62', tlv('05', txid)); const base = tlv('00','01') + tlv('01','12') + mai + mcc + curr + amt + ctry + name + city + adt + '6304';
+  return base + crc16(base);
+}
+
+/* ===== Espera/Janelas ===== */
+let lastEmv = ''; let lastTxid = ''; let waitTimer = null; let waitRemaining = 0; let waitStarted = false;
+const mmss = s => `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
+function startPayWait(){
+  if (waitStarted && waitRemaining > 0) return;
+  waitRemaining = Math.floor(30 + Math.random()*31); waitStarted = true;
+  id('btnPaid').disabled = true; id('payWait').style.display = 'block';
+  id('payWait').textContent = `Aguarde cerca de ${waitRemaining}s para concluir o pagamento… (${mmss(waitRemaining)})`;
+  if (waitTimer) clearInterval(waitTimer);
+  waitTimer = setInterval(()=>{
+    waitRemaining--;
+    if(waitRemaining<=0){
+      clearInterval(waitTimer);
+      id('btnPaid').disabled = false; id('payWait').style.display = 'none'; toast('Você já pode clicar em “Já paguei”.');
+    }else{
+      id('payWait').textContent = `Aguarde cerca de ${waitRemaining}s para concluir o pagamento… (${mmss(waitRemaining)})`;
+    }
+  },1000);
+}
+
+/* ===== QR + Código Pix ===== */
+function gerarQR(){
+  evaluatePromo(); const base=validate(); if(!base) return;
+  const {total}=computeTotal();
+  lastTxid = ('RK' + Date.now()).substring(0,25);
+  lastEmv  = buildPixEMV({ pixKey:PIX_KEY, merchantName:MERCHANT, merchantCity:CITY, amount:total, txid:lastTxid, description:'Baile do RK' });
+  id('qrcode').innerHTML=''; new QRCode(id('qrcode'), { text:lastEmv, width:280, height:280, colorDark:'#000', colorLight:'#fff', correctLevel:QRCode.CorrectLevel.M });
+  setTimeout(()=>{ id('btnSaveQR').disabled = !id('qrcode').querySelector('img,canvas'); }, 80);
+  id('btnPaid').disabled = true; id('btnWhats').disabled = true; id('whatsCall').style.display = 'none';
+  if (waitTimer){ clearInterval(waitTimer); waitTimer=null; } id('payWait').style.display = 'none'; waitStarted = false;
+}
+async function copiarCodigoPix(){
+  if(!lastEmv){
+    evaluatePromo(); const base=validate(); if(!base) return; const {total}=computeTotal();
+    lastTxid=('RK'+Date.now()).substring(0,25);
+    lastEmv = buildPixEMV({pixKey:PIX_KEY, merchantName:MERCHANT, merchantCity:CITY, amount:total, txid:lastTxid, description:'Baile do RK'});
+  }
+  try{
+    if(navigator.clipboard && (location.protocol==='https:' || location.hostname==='localhost')){ await navigator.clipboard.writeText(lastEmv); }
+    else{ const ta=document.createElement('textarea'); ta.value=lastEmv; ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
+    toast('Código Pix copiado!'); startPayWait();
+  }catch{ alert('Não foi possível copiar. Tente gerar o QR novamente.'); }
+}
+function abrirBanco(){
+  if(!lastEmv){ try{ gerarQR(); }catch(e){} } startPayWait();
+  const overlay = document.createElement('div');
+  overlay.style.position='fixed'; overlay.style.inset='0'; overlay.style.background='rgba(0,0,0,.75)';
+  overlay.style.display='flex'; overlay.style.alignItems='center'; overlay.style.justifyContent='center'; overlay.style.zIndex='9999';
+  overlay.innerHTML = `
+    <div style="background:#16181f;border:1px solid #2a2f3d;border-radius:14px;max-width:420px;width:92%;padding:20px 18px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.5)">
+      <h3 style="margin:0 0 8px">Você pode pagar com segurança</h3>
+      <p style="color:#9aa5b1;font-size:14px;margin:0 0 14px">
+        Agora você pode sair deste site e abrir o app do seu banco para efetuar o Pix.
+        Continuaremos aguardando seu pagamento por alguns segundos.
+      </p>
+      <button id="btnFecharAviso" class="btn small secondary" type="button" style="width:auto">Entendi</button>
+    </div>`; document.body.appendChild(overlay);
+  overlay.querySelector('#btnFecharAviso').onclick = () => overlay.remove();
+}
+function baixarQR(){
+  const box=id('qrcode'); const img=box.querySelector('img'); const canvas=box.querySelector('canvas');
+  let url=''; if(img&&img.src) url=img.src; else if(canvas) url=canvas.toDataURL('image/png'); else { alert('Gere o QR primeiro.'); return; }
+  const a=document.createElement('a'); a.href=url; a.download='qr-baile-do-rk.png'; document.body.appendChild(a); a.click(); a.remove();
+}
+document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='hidden'){ return; } if(lastEmv && !waitStarted){ startPayWait(); } });
+
+/* ===== Modal 5s ===== */
+function startModalProgress(durationMs=5000){
+  const modal = id('processing'); const fill = id('progressFill'); fill.style.width = '0%'; modal.style.display = 'flex';
+  const start = performance.now();
+  function step(now){
+    const p = Math.min((now - start) / durationMs, 1); fill.style.width = (p*100).toFixed(2) + '%';
+    if(p < 1) requestAnimationFrame(step);
+    else { modal.style.display = 'none'; id('btnWhats').disabled = false; id('whatsCall').style.display = 'block'; id('whatsCall').scrollIntoView({behavior:'smooth', block:'center'}); toast('Pagamento confirmado! Por favor, enviar comprovante no WhatsApp.'); }
+  }
+  requestAnimationFrame(step);
+}
+function confirmarPagamento(){ if (id('btnPaid').disabled) return; startModalProgress(5000); }
+
+/* ===== Vendas (localStorage) ===== */
+const DB_KEY='rk_bilhetes_vendas_v1';
+const loadSales=()=>{try{return JSON.parse(localStorage.getItem(DB_KEY)||'[]')}catch(e){return[]}};
+const saveSales=arr=>localStorage.setItem(DB_KEY,JSON.stringify(arr));
+const addSale=rec=>{const a=loadSales(); a.push(rec); saveSales(a);};
+function enviarWhats(){
+  if(id('btnWhats').disabled) return;
+  const base=validate(); if(!base) return; const p=computeTotal();
+  addSale({ts:new Date().toISOString(), nome:base.nome, whats:base.whats, qM:p.qM, qF:p.qF, total:p.total});
+  const msg=[
+    'Comprovante – Bilheteria Online – Baile do RK','--------------------------------',
+    `Nome: ${base.nome}`,`WhatsApp do comprador: +55 ${base.whats}`,'',
+    'Ingressos:',`• Masculino: ${p.qM} (cada ${BRL(usarPromo?PRECO_PROMO.M:PRECO_BASE.M)})`,`• Feminino: ${p.qF} (cada ${BRL(usarPromo?PRECO_PROMO.F:PRECO_BASE.F)})`,'',
+    `Total pago: ${BRL(p.total)}`,'','Código Pix (copia e cola):', lastEmv ? lastEmv : '(gerar no site)'
+  ].join('\n');
+  location.href = 'https://wa.me/' + encodeURIComponent(WHATS_DEST) + '?text=' + encodeURIComponent(msg);
+}
+
+/* ===== Admin ===== */
+function fmtDate(iso){ const d=new Date(iso); return d.toLocaleDateString('pt-BR')+' '+d.toLocaleTimeString('pt-BR'); }
+function renderTable(){
+  const tb=id('salesTable')?.querySelector('tbody'); if(!tb) return; tb.innerHTML='';
+  const rows=loadSales();
+  if(!rows.length){ tb.innerHTML='<tr><td colspan="6" style="color:#9aa5b1;text-align:center">Sem registros ainda.</td></tr>'; return; }
+  rows.forEach(r=>{ const tr=document.createElement('tr'); tr.innerHTML=`<td>${fmtDate(r.ts)}</td><td>${r.nome}</td><td>+55 ${r.whats}</td><td>${r.qM}</td><td>${r.qF}</td><td>${BRL(r.total)}</td>`; tb.appendChild(tr); });
+}
+function exportCSV(){
+  const rows=loadSales(), header=['data_hora','nome','whatsapp','qtd_m','qtd_f','total_brl'];
+  const lines=[header.join(',')].concat(rows.map(r=>[ fmtDate(r.ts).replaceAll(',',' '), `"${(r.nome||'').replaceAll('"','""')}"`, `+55 ${r.whats}`, r.qM, r.qF, r.total.toFixed(2).replace('.',',') ].join(',')));
+  const blob=new Blob([lines.join('\n')],{type:'text/csv;charset=utf-8'}); const url=URL.createObjectURL(blob);
+  const a=document.createElement('a'); a.href=url; a.download='vendas-baile-do-rk.csv'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+}
+function clearDb(){ if(confirm('Deseja apagar todos os registros?')){ localStorage.removeItem(DB_KEY); renderTable(); } }
+
+/* Admin – exibir via ?admin=1, #admin ou flag local */
+function showAdminUI(){
+  id('adminPanel').style.display='block';
+  id('adminFab').style.display='inline-flex';
+}
+(function(){
+  try{
+    const p=new URLSearchParams(location.search);
+    const hashAdmin = (location.hash||'').toLowerCase().includes('admin');
+    if(p.get(ADMIN_PARAM.key)===ADMIN_PARAM.value || hashAdmin){ localStorage.setItem(ADMIN_FLAG,'1'); }
+    if(localStorage.getItem(ADMIN_FLAG)==='1'){ showAdminUI(); }
+  }catch(e){ /* ignora */ }
+})();
+
+/* FAB rola até o painel */
+id('adminFab').addEventListener('click', ()=>{ showAdminUI(); id('adminPanel').scrollIntoView({behavior:'smooth', block:'start'}); });
+
+/* Eventos UI */
+id('cupom').addEventListener('input', ()=>{ evaluatePromo(); computeTotal(); });
+id('qtdM').addEventListener('change', computeTotal);
+id('qtdF').addEventListener('change', computeTotal);
+id('whats').addEventListener('input', e=>{ e.target.value = onlyDigits(e.target.value).slice(0,11); updatePhoneHint(); });
+
+id('btnGerar').addEventListener('click', gerarQR);
+id('btnSaveQR').addEventListener('click', baixarQR);
+id('btnCopyPixCode').addEventListener('click', copiarCodigoPix);
+id('btnOpenBank').addEventListener('click', abrirBanco);
+id('btnPaid').addEventListener('click', confirmarPagamento);
+id('btnWhats').addEventListener('click', enviarWhats);
+
+id('unlock').addEventListener('click', ()=>{ if(id('pin').value===ADMIN_PIN){ id('adminLocked').style.display='none'; id('adminBody').style.display='block'; renderTable(); } else { alert('PIN incorreto.'); } });
+id('exportCsv')?.addEventListener('click', exportCSV);
+id('clearDb')?.addEventListener('click', clearDb);
+
+/* Estado inicial */
+evaluatePromo(); computeTotal(); updatePhoneHint();
+</script>
+</body>
+</html>
